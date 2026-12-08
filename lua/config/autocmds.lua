@@ -1,8 +1,44 @@
--- Autocmds are automatically loaded on the VeryLazy event
--- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
---
--- Add any additional autocmds here
--- with `vim.api.nvim_create_autocmd`
---
--- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
--- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+-- Helper: disabilita autoformat per filetype
+local disable_autoformat = function(patterns)
+  vim.api.nvim_create_autocmd("FileType", {
+    pattern = patterns,
+    callback = function()
+      vim.b.autoformat = false
+    end,
+  })
+end
+
+disable_autoformat({ "javascript", "javascriptreact" })
+disable_autoformat({ "c", "cpp" })
+
+-- C / C++: niente indent automatico (gestito manualmente)
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "c", "cpp" },
+  callback = function()
+    vim.opt_local.cindent = false
+    vim.opt_local.smartindent = false
+  end,
+})
+
+-- LLVM: filetype detection
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "*.ll" },
+  callback = function()
+    vim.bo.filetype = "llvm"
+  end,
+})
+
+-- NAOS: filetype detection + treesitter
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "*.ns" },
+  callback = function()
+    vim.bo.filetype = "naos"
+  end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "naos",
+  callback = function()
+    pcall(vim.treesitter.start)
+  end,
+})
